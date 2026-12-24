@@ -1,0 +1,18 @@
+{
+  "name": "Sổ Thu Chi Trại Thỏ",
+  "short_name": "Sổ Trại Thỏ",
+  "description": "Ứng dụng quản lý bán thỏ và thu chi nội bộ trại thỏ — đơn giản, chụp phiếu tự điền.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6f4",
+  "theme_color": "#15803d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

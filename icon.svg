@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#15803d"/>
+  <!-- Tai thỏ -->
+  <ellipse cx="195" cy="148" rx="40" ry="102" transform="rotate(-10 195 148)" fill="#ffffff"/>
+  <ellipse cx="198" cy="152" rx="20" ry="68" transform="rotate(-10 198 152)" fill="#fda4af"/>
+  <ellipse cx="317" cy="148" rx="40" ry="102" transform="rotate(10 317 148)" fill="#ffffff"/>
+  <ellipse cx="314" cy="152" rx="20" ry="68" transform="rotate(10 314 152)" fill="#fda4af"/>
+  <!-- Đầu thỏ -->
+  <ellipse cx="256" cy="316" rx="136" ry="118" fill="#ffffff"/>
+  <!-- Mắt -->
+  <circle cx="206" cy="296" r="16" fill="#1f2937"/>
+  <circle cx="211" cy="291" r="5" fill="#ffffff"/>
+  <circle cx="306" cy="296" r="16" fill="#1f2937"/>
+  <circle cx="311" cy="291" r="5" fill="#ffffff"/>
+  <!-- Má hồng -->
+  <ellipse cx="164" cy="330" rx="22" ry="13" fill="#fecdd3"/>
+  <ellipse cx="348" cy="330" rx="22" ry="13" fill="#fecdd3"/>
+  <!-- Mũi & miệng -->
+  <ellipse cx="256" cy="330" rx="16" ry="11" fill="#fb7185"/>
+  <path d="M232 356 Q256 376 280 356" stroke="#1f2937" stroke-width="10" stroke-linecap="round" fill="none"/>
+</svg>

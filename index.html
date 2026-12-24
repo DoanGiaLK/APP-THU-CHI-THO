@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#15803d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sổ Trại Thỏ" />
+  <title>Sổ Thu Chi Trại Thỏ</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- THANH TRÊN CÙNG -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">🐇 Sổ Trại Thỏ</div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnRefresh" title="Tải lại">🔄 Tải lại</button>
+          <button class="icon-btn" id="btnSettings" title="Cài đặt">⚙️</button>
+        </div>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeDayBtn">📅 Xem Theo Ngày</button>
+        <button class="mode-btn" id="modeMonthBtn">📆 Xem Theo Tháng</button>
+      </div>
+    </header>
+
+    <!-- CẢNH BÁO CHẾ ĐỘ DÙNG THỬ -->
+    <div class="demo-banner" id="demoBanner" style="display: none;">
+      <span><strong>Đang xem thử</strong> (lưu tạm trên máy). Chưa kết nối Google Drive.</span>
+      <button id="btnBannerSetup">Kết nối ngay</button>
+    </div>
+
+    <!-- CHỌN NGÀY / THÁNG -->
+    <section class="date-nav">
+      <button class="nav-arrow" id="btnPrevDate">◀ Trước</button>
+      <div class="date-center">
+        <button class="date-display" id="dateDisplayBtn">Hôm nay</button>
+        <input type="date" id="hiddenDatePicker" style="position:absolute;opacity:0;pointer-events:none;inset:0;" />
+        <input type="month" id="hiddenMonthPicker" style="position:absolute;opacity:0;pointer-events:none;inset:0;" />
+      </div>
+      <button class="nav-arrow" id="btnNextDate">Sau ▶</button>
+    </section>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="content">
+      <!-- THẺ 1: TỔNG HỢP BÁN THỎ -->
+      <section class="card">
+        <div class="card-title">
+          <span>🐇 Thỏ Bán Ra</span>
+          <span id="periodTag" style="font-size:13px;color:#15803d;">Hôm nay</span>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-box">
+            <div class="hero-label">Tổng số con</div>
+            <div class="hero-value" id="statTotalCon">0 con</div>
+          </div>
+          <div class="hero-box">
+            <div class="hero-label">Tổng số ký</div>
+            <div class="hero-value" id="statTotalKg">0 kg</div>
+          </div>
+          <div class="hero-box money">
+            <div class="hero-label">Tổng tiền thực thu từ bán thỏ</div>
+            <div class="hero-value" id="statTongThucThu">0 đ</div>
+          </div>
+        </div>
+
+        <!-- Mục 1: Thỏ của trại -->
+        <div class="split-block farm">
+          <div class="split-header">
+            <span>🏡 1. Thỏ của trại</span>
+            <span id="statFarmTotalMoney">0 đ</span>
+          </div>
+          <div class="split-line">
+            <div>
+              <span class="split-name">Thỏ thịt (theo ký)</span>
+              <span class="split-qty" id="statThoThitQty">0 con • 0 kg</span>
+            </div>
+            <div class="split-money" id="statThoThitMoney">0 đ</div>
+          </div>
+          <div class="split-line">
+            <div>
+              <span class="split-name">Thỏ con (theo con)</span>
+              <span class="split-qty" id="statThoConQty">0 con</span>
+            </div>
+            <div class="split-money" id="statThoConMoney">0 đ</div>
+          </div>
+        </div>
+
+        <!-- Mục 2: Thỏ trại khác -->
+        <div class="split-block other">
+          <div class="split-header">
+            <span>🤝 2. Thỏ trại khác (ăn chênh lệch)</span>
+          </div>
+          <div class="split-line">
+            <div>
+              <span class="split-name">Tiền chênh lệch thu được</span>
+              <span class="split-qty" id="statKhacQty">0 con • 0 kg</span>
+            </div>
+            <div class="split-money" id="statKhacChenhLech">0 đ</div>
+          </div>
+          <div class="sub-note" id="statKhacSubNote">
+            Thu khách: 0 đ &nbsp;|&nbsp; Trả trại khác: 0 đ
+          </div>
+        </div>
+      </section>
+
+      <!-- THẺ 2: TỔNG HỢP THU - CHI -->
+      <section class="card">
+        <div class="card-title">💰 Tổng Kết Thu – Chi</div>
+        <div class="cashflow-grid">
+          <div class="cf-box in">
+            <div class="cf-label">Thực thu</div>
+            <div class="cf-val" id="cfIn">0 đ</div>
+          </div>
+          <div class="cf-box out">
+            <div class="cf-label">Tổng chi</div>
+            <div class="cf-val" id="cfOut">0 đ</div>
+          </div>
+          <div class="cf-box net">
+            <div class="cf-label">Còn lại</div>
+            <div class="cf-val" id="cfNet">0 đ</div>
+          </div>
+        </div>
+        <div class="cat-chips" id="chiCategoryChips"></div>
+      </section>
+
+      <!-- THẺ 3: CHI TIẾT CÁC MỤC ĐÃ GHI -->
+      <section class="card">
+        <div class="card-title">
+          <span>📋 Sổ Ghi Chi Tiết</span>
+          <span id="txCountBadge" style="font-size:14px;color:#4b5563;">0 mục</span>
+        </div>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">Tất cả</button>
+          <button class="filter-tab" data-filter="ban">Bán thỏ</button>
+          <button class="filter-tab" data-filter="chi">Chi phí</button>
+        </div>
+        <div class="tx-list" id="txList">
+          <div class="empty-state">Chưa có ghi chép nào. Bấm <strong>CHỤP PHIẾU</strong> hoặc <strong>GHI BÁN THỎ / CHI TIỀN</strong> bên dưới.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- THANH 3 NÚT HÀNH ĐỘNG DƯỚI ĐÁY -->
+  <nav class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button class="fab-btn fab-ban" id="btnOpenBan">
+        <span class="ico">➕</span>
+        <span>BÁN THỎ</span>
+      </button>
+      <button class="fab-btn fab-scan" id="btnOpenScan">
+        <span class="ico">📷</span>
+        <span>CHỤP PHIẾU</span>
+      </button>
+      <button class="fab-btn fab-chi" id="btnOpenChi">
+        <span class="ico">➖</span>
+        <span>CHI TIỀN</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- INPUT ẢNH ẨN -->
+  <input type="file" id="inputCamera" accept="image/*" capture="environment" style="display:none;" />
+  <input type="file" id="inputGallery" accept="image/*" style="display:none;" />
+
+  <!-- ==================== MODAL 1: CHỌN CHỤP HOẶC CHỌN ẢNH ==================== -->
+  <div class="modal" id="modalScanChoice">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>📷 Quét Phiếu Thu Chi</h2>
+        <button class="close-btn" data-close="modalScanChoice">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:16px;color:#374151;">
+          Đặt tờ <strong>Phiếu Thu Chi Trại Thỏ</strong> ngay ngắn nơi đủ sáng rồi chụp, máy sẽ tự đọc tất cả các dòng để kiểm tra lại.
+        </p>
+        <button class="btn-primary blue" id="btnTriggerCamera">📸 Chụp ảnh tờ phiếu ngay</button>
+        <button class="btn-secondary" id="btnTriggerGallery">🖼️ Chọn ảnh đã chụp sẵn trong máy</button>
+        <button class="btn-secondary" id="btnDemoScanSample" style="display:none;border-color:#d97706;color:#b45309;">
+          🧪 Chạy thử mẫu đọc phiếu AI (Chế độ xem thử)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: GHI BÁN THỎ BẰNG TAY ==================== -->
+  <div class="modal" id="modalBanTho">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>🐇 Ghi Bán Thỏ</h2>
+        <button class="close-btn" data-close="modalBanTho">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="banDate">Ngày bán</label>
+          <input type="date" id="banDate" class="input-big" />
+        </div>
+
+        <div>
+          <label class="field-label">Chọn loại thỏ bán</label>
+          <div class="choice-grid-3" id="banTypeChoices">
+            <button type="button" class="choice-btn active" data-type="1">
+              <span>1. Thỏ thịt của trại</span>
+              <small>Tính theo ký</small>
+            </button>
+            <button type="button" class="choice-btn" data-type="2">
+              <span>2. Thỏ con của trại</span>
+              <small>Tính theo con</small>
+            </button>
+            <button type="button" class="choice-btn" data-type="3">
+              <span>3. Thỏ trại khác</span>
+              <small>Ăn chênh lệch</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="input-row-2">
+          <div>
+            <label class="field-label" for="banSoCon">Số con</label>
+            <input type="number" inputmode="numeric" id="banSoCon" class="input-big" placeholder="VD: 15" />
+          </div>
+          <div id="wrapBanSoKg">
+            <label class="field-label" for="banSoKg">Số ký (kg)</label>
+            <input type="number" inputmode="decimal" step="0.1" id="banSoKg" class="input-big" placeholder="VD: 38.5" />
+          </div>
+        </div>
+
+        <div id="wrapBanGiaMua" style="display:none;">
+          <label class="field-label" for="banGiaMua">Giá mua vào (nghìn đồng/kg)</label>
+          <input type="number" inputmode="decimal" id="banGiaMua" class="input-big" placeholder="VD: 80 (= 80.000đ)" />
+          <div class="field-hint" id="hintBanGiaMua">Nhập 80 sẽ tự hiểu là 80.000 đ/kg</div>
+          <div class="suggest-wrap" id="suggestGiaMua"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="banGiaBan" id="lblBanGiaBan">Giá bán ra (nghìn đồng/kg)</label>
+          <input type="number" inputmode="decimal" id="banGiaBan" class="input-big" placeholder="VD: 85 (= 85.000đ)" />
+          <div class="field-hint" id="hintBanGiaBan">Nhập 85 sẽ tự hiểu là 85.000 đ</div>
+          <div class="suggest-wrap" id="suggestGiaBan"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="banGhiChu">Ghi chú (không bắt buộc)</label>
+          <input type="text" id="banGhiChu" class="input-big" style="font-size:17px;font-weight:600;" placeholder="Tên khách hoặc trại nguồn..." />
+          <div class="suggest-wrap" id="suggestBanNote">
+            <button type="button" class="suggest-chip" data-note="Khách quen">Khách quen</button>
+            <button type="button" class="suggest-chip" data-note="Lái thu mua">Lái thu mua</button>
+            <button type="button" class="suggest-chip" data-note="Chuyển khoản">Chuyển khoản</button>
+            <button type="button" class="suggest-chip" data-note="Tiền mặt">Tiền mặt</button>
+          </div>
+        </div>
+
+        <div class="calc-preview" id="banCalcPreview">
+          <div style="font-size:15px;font-weight:700;" id="banCalcTitle">Thành tiền bán thỏ:</div>
+          <div class="big-money" id="banCalcMoney">0 đ</div>
+          <div class="sub-calc" id="banCalcSub"></div>
+        </div>
+
+        <button class="btn-primary" id="btnSaveBanManual">✅ LƯU BÁN THỎ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: GHI CHI TIỀN BẰNG TAY ==================== -->
+  <div class="modal" id="modalChiPhi">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>💸 Ghi Chi Tiền</h2>
+        <button class="close-btn" data-close="modalChiPhi">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="chiDate">Ngày chi</label>
+          <input type="date" id="chiDate" class="input-big" />
+        </div>
+
+        <div>
+          <label class="field-label">Chọn mục chi (1 đến 6)</label>
+          <div class="choice-grid-cat" id="chiCatChoices">
+            <button type="button" class="cat-btn active" data-cat="1">1. Thuốc</button>
+            <button type="button" class="cat-btn" data-cat="2">2. Cám</button>
+            <button type="button" class="cat-btn" data-cat="3">3. Cỏ / Rau</button>
+            <button type="button" class="cat-btn" data-cat="4">4. Điện nước</button>
+            <button type="button" class="cat-btn" data-cat="5">5. Chuồng/D.cụ</button>
+            <button type="button" class="cat-btn" data-cat="6">6. Chi khác</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="chiNoiDung">Nội dung chi (chạm gợi ý hoặc tự gõ)</label>
+          <input type="text" id="chiNoiDung" class="input-big" style="font-size:17px;font-weight:700;" placeholder="VD: 3 bao cám, thuốc cầu trùng..." />
+          <div class="suggest-wrap" id="suggestChiItems"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="chiSoTien">Số tiền chi (nghìn đồng)</label>
+          <input type="number" inputmode="decimal" id="chiSoTien" class="input-big" placeholder="VD: 450 (= 450.000đ)" />
+          <div class="field-hint" id="hintChiSoTien">Gõ 450 sẽ tự hiểu là 450.000 đ (gõ 1200 = 1.200.000 đ)</div>
+          <div class="suggest-wrap" id="suggestChiMoney">
+            <button type="button" class="suggest-chip" data-add="50">+50k</button>
+            <button type="button" class="suggest-chip" data-add="100">+100k</button>
+            <button type="button" class="suggest-chip" data-add="200">+200k</button>
+            <button type="button" class="suggest-chip" data-add="500">+500k</button>
+            <button type="button" class="suggest-chip" data-add="1000">+1 triệu</button>
+          </div>
+        </div>
+
+        <div class="calc-preview orange">
+          <div style="font-size:15px;font-weight:700;">Tổng tiền chi:</div>
+          <div class="big-money" id="chiCalcMoney">0 đ</div>
+        </div>
+
+        <button class="btn-primary orange" id="btnSaveChiManual">✅ LƯU KHOẢN CHI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: DUYỆT PHIẾU AI ĐÃ ĐỌC ==================== -->
+  <div class="modal" id="modalReview">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>✅ Kiểm Tra Phiếu Trước Khi Lưu</h2>
+        <button class="close-btn" data-close="modalReview">Hủy</button>
+      </div>
+      <div class="modal-body">
+        <div class="scan-photo-box" id="reviewPhotoBox">
+          <img id="reviewPhotoThumb" src="" alt="Ảnh phiếu chụp" />
+          <div>
+            <div style="font-weight:800;font-size:16px;">Ảnh tờ phiếu vừa chụp</div>
+            <div style="font-size:14px;color:#4b5563;">Chạm vào ảnh để phóng to đối chiếu số. Dòng màu vàng cần xem kỹ lại.</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="reviewDate">Ngày trên phiếu</label>
+          <input type="date" id="reviewDate" class="input-big" />
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:17px;color:#166534;">🐇 Phần I: Bán thỏ</strong>
+            <button type="button" class="btn-mini" id="btnAddReviewBan">+ Thêm dòng bán</button>
+          </div>
+          <div id="reviewBanList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:17px;color:#c2410c;">💸 Phần II: Chi phí</strong>
+            <button type="button" class="btn-mini" id="btnAddReviewChi">+ Thêm dòng chi</button>
+          </div>
+          <div id="reviewChiList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div class="calc-preview" id="reviewGrandSummary">
+          <div style="font-size:15px;font-weight:700;">Tổng cộng tờ phiếu này:</div>
+          <div class="big-money" id="reviewGrandMoney">Thu: 0 đ</div>
+          <div class="sub-calc" id="reviewGrandSub">Chi: 0 đ</div>
+        </div>
+
+        <button class="btn-primary" id="btnApproveSave">✅ ĐÚNG RỒI — LƯU VÀO SỔ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: CÀI ĐẶT KẾT NỐI GOOGLE DRIVE ==================== -->
+  <div class="modal" id="modalSettings">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>⚙️ Cài Đặt Kết Nối Drive</h2>
+        <button class="close-btn" data-close="modalSettings">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:15px;color:#374151;">
+          Chỉ cần cài <strong>1 lần duy nhất</strong>. Sau đó ba mở app lên là dùng ngay không cần đăng nhập.
+        </p>
+
+        <div>
+          <label class="field-label" for="cfgApiUrl">Link Google Apps Script (Web App)</label>
+          <input type="url" id="cfgApiUrl" class="input-big" style="font-size:15px;font-weight:600;" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+
+        <div>
+          <label class="field-label" for="cfgPin">Mã PIN nội bộ</label>
+          <input type="text" id="cfgPin" class="input-big" placeholder="VD: 1234" />
+        </div>
+
+        <button class="btn-primary" id="btnSaveConfig">🔍 Kiểm Tra Kết Nối &amp; Lưu</button>
+
+        <hr style="border:none;border-top:1px dashed #d1d5db;" />
+
+        <button class="btn-secondary" id="btnCopyShareLink" style="border-color:#1d4ed8;color:#1d4ed8;">
+          📲 Copy link cài nhanh gửi qua Zalo cho ba
+        </button>
+
+        <a class="btn-secondary" id="btnOpenSheet" href="#" target="_blank" style="display:none;text-align:center;text-decoration:none;border-color:#15803d;color:#15803d;">
+          📊 Mở file Google Sheet trên Drive
+        </a>
+
+        <button class="btn-secondary" id="btnResetDemo" style="color:#b91c1c;border-color:#fecaca;">
+          🔄 Về chế độ xem thử (Ngắt kết nối)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">Đang xử lý...</div>
+  </div>
+
+  <!-- PHÓNG TO ẢNH -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="Phóng to phiếu" />
+    <button id="btnCloseLightbox">Đóng ảnh</button>
+  </div>
+
+  <!-- TOAST THÔNG BÁO -->
+  <div class="toast" id="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
