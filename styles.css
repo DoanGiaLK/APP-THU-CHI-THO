@@ -952,3 +952,334 @@ html, body {
 .lightbox.open { display: flex; }
 .lightbox img { max-width: 100%; max-height: 82vh; border-radius: 10px; }
 .lightbox button { margin-top: 14px; padding: 12px 24px; font-size: 17px; font-weight: 800; border-radius: 12px; border: none; background: #ffffff; }
+
+
+/* ==================== MODULE QUẢN LÝ THỎ NÁI (50 CHUỒNG QR) ==================== */
+.main-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.main-tab {
+  border: none;
+  border-radius: 12px;
+  padding: 10px 8px;
+  font-size: 16px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.16);
+  color: #e5e7eb;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.main-tab.active {
+  background: #ffffff;
+  color: var(--green-dark);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.badge-red {
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+}
+
+.cal-banner {
+  background: #eff6ff;
+  border: 1.5px solid #bfdbfe;
+  color: #1e3a8a;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cal-banner.warn {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.quick-jump {
+  display: flex;
+  gap: 8px;
+}
+
+.quick-jump input {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 11px 13px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  background: #ffffff;
+}
+
+.quick-jump input:focus {
+  border-color: var(--green);
+}
+
+.btn-nai {
+  border: none;
+  border-radius: 12px;
+  padding: 11px 15px;
+  font-size: 15.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #ffffff;
+}
+
+.btn-nai.green { background: var(--green); }
+.btn-nai.blue { background: var(--blue); }
+.btn-nai.purple { background: #6d28d9; }
+.btn-nai.red { background: var(--red); }
+.btn-nai.orange { background: var(--orange); }
+.btn-nai.outline {
+  background: #ffffff;
+  color: var(--text);
+  border: 2px solid var(--border);
+}
+.btn-nai.sm { padding: 9px 12px; font-size: 14.5px; border-radius: 10px; }
+.btn-nai.block { width: 100%; }
+
+.nai-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nai-task-item {
+  border-radius: 14px;
+  padding: 12px;
+  border: 2px solid;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nai-task-item.due {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+
+.nai-task-item.soon {
+  background: #fffbeb;
+  border-color: #f59e0b;
+}
+
+.nai-task-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.nai-task-cage {
+  font-size: 18px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.nai-task-badge {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+.nai-task-badge.due { background: #dc2626; }
+.nai-task-badge.soon { background: #d97706; }
+
+.nai-task-desc {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.nai-task-meta {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.nai-task-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nai-task-actions .btn-nai {
+  flex: 1;
+  min-width: 125px;
+}
+
+.nai-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+}
+
+.nai-chip {
+  border: 1.5px solid var(--border);
+  background: #ffffff;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.nai-chip.active {
+  background: var(--green);
+  color: #ffffff;
+  border-color: var(--green);
+}
+
+.nai-cage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.nai-cage-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 11px;
+  background: #ffffff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nai-cage-card.has-due {
+  border-color: #ef4444;
+  background: #fff7f7;
+}
+
+.nai-cage-card.has-soon {
+  border-color: #f59e0b;
+  background: #fffdf4;
+}
+
+.nai-cage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nai-cage-num { font-size: 18px; font-weight: 900; }
+.nai-cage-doe { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+
+.nai-pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 8px;
+  width: fit-content;
+}
+
+.nai-pill.wait { background: #f3f4f6; color: #374151; }
+.nai-pill.preg { background: #ede9fe; color: #6d28d9; }
+.nai-pill.nurse { background: #dbeafe; color: #1e40af; }
+.nai-pill.both { background: #ffedd5; color: #c2410c; }
+.nai-pill.rest { background: #fef3c7; color: #92400e; }
+
+.nai-cage-next {
+  font-size: 12.5px;
+  color: #374151;
+  font-weight: 600;
+}
+
+.nai-box {
+  border: 1.5px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 12px;
+  background: #fafafa;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.nai-box h4 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--green-dark);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.nai-schedule-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  font-size: 14.5px;
+}
+
+.nai-schedule-line.done {
+  background: #f0fdf4;
+  border-color: #86efac;
+  color: #166534;
+  text-decoration: line-through;
+}
+
+.qr-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 320px;
+  background: #111827;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qr-video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.qr-frame-box {
+  position: absolute;
+  width: 66%;
+  height: 66%;
+  border: 3px solid #22c55e;
+  border-radius: 16px;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+}
