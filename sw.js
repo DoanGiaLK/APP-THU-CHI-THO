@@ -1,9 +1,10 @@
-const CACHE_NAME = 'trai-tho-pwa-v1';
+const CACHE_NAME = 'trai-tho-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './tho_nai.js',
   './manifest.json',
   './icon.svg'
 ];
