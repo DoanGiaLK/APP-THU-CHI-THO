@@ -24,7 +24,13 @@
           <button class="icon-btn" id="btnSettings" title="Cài đặt">⚙️</button>
         </div>
       </div>
-      <div class="mode-switch">
+      <div class="main-tabs">
+        <button class="main-tab active" id="tabMainThuChi" type="button">💰 Thu Chi</button>
+        <button class="main-tab" id="tabMainThoNai" type="button">
+          🐇 Thỏ Nái <span class="badge-red" id="naiTopBadge" style="display:none;">0</span>
+        </button>
+      </div>
+      <div class="mode-switch" id="thuChiModeSwitch">
         <button class="mode-btn active" id="modeDayBtn">📅 Xem Theo Ngày</button>
         <button class="mode-btn" id="modeMonthBtn">📆 Xem Theo Tháng</button>
       </div>
@@ -37,7 +43,7 @@
     </div>
 
     <!-- CHỌN NGÀY / THÁNG -->
-    <section class="date-nav">
+    <section class="date-nav" id="thuChiDateNav">
       <button class="nav-arrow" id="btnPrevDate">◀ Trước</button>
       <div class="date-center">
         <button class="date-display" id="dateDisplayBtn">Hôm nay</button>
@@ -48,7 +54,7 @@
     </section>
 
     <!-- NỘI DUNG CHÍNH -->
-    <main class="content">
+    <main class="content" id="viewThuChi">
       <!-- THẺ 1: TỔNG HỢP BÁN THỎ -->
       <section class="card">
         <div class="card-title">
@@ -147,10 +153,51 @@
         </div>
       </section>
     </main>
+
+    <!-- ==================== GIAO DIỆN TAB THỎ NÁI (50 CHUỒNG QR) ==================== -->
+    <main class="content" id="viewThoNai" style="display:none;">
+      <!-- 1. TÌM NHANH THEO Ô CHUỒNG -->
+      <section class="card">
+        <div class="card-title">
+          <span>🔎 Mở nhanh theo số chuồng</span>
+          <span id="naiTotalCageTag" style="font-size:13px;color:#4b5563;">50 chuồng</span>
+        </div>
+        <div class="quick-jump">
+          <input type="number" inputmode="numeric" id="naiQuickCageInput" min="1" max="50" placeholder="Nhập số chuồng (1 - 50)..." />
+          <button type="button" class="btn-nai green" id="btnNaiQuickOpen">Mở ngay</button>
+        </div>
+      </section>
+
+      <!-- 2. VIỆC CẦN LÀM HÔM NAY & SẮP TỚI -->
+      <section class="card">
+        <div class="card-title">
+          <span>🔔 Việc cần làm &amp; Sắp tới</span>
+          <span id="naiTaskCountTag" style="font-size:13px;color:#15803d;">0 việc</span>
+        </div>
+        <div class="nai-task-list" id="naiTaskList">
+          <div class="empty-state">Đang tải lịch thỏ nái...</div>
+        </div>
+      </section>
+
+      <!-- 3. DANH SÁCH 50 CHUỒNG NÁI -->
+      <section class="card">
+        <div class="card-title">
+          <span>🏠 Danh sách chuồng nái</span>
+        </div>
+        <div class="nai-chips" id="naiFilterChips">
+          <button type="button" class="nai-chip active" data-nfilter="all">Tất cả</button>
+          <button type="button" class="nai-chip" data-nfilter="due">🔴 Có lịch nhắc</button>
+          <button type="button" class="nai-chip" data-nfilter="preg">🤰 Mang thai</button>
+          <button type="button" class="nai-chip" data-nfilter="nurse">🍼 Nuôi con</button>
+          <button type="button" class="nai-chip" data-nfilter="wait">⚪ Chờ phối</button>
+        </div>
+        <div class="nai-cage-grid" id="naiCageGrid"></div>
+      </section>
+    </main>
   </div>
 
-  <!-- THANH 3 NÚT HÀNH ĐỘNG DƯỚI ĐÁY -->
-  <nav class="bottom-bar">
+  <!-- THANH 3 NÚT HÀNH ĐỘNG DƯỚI ĐÁY (THU CHI) -->
+  <nav class="bottom-bar" id="bottomBarThuChi">
     <div class="bottom-bar-inner">
       <button class="fab-btn fab-ban" id="btnOpenBan">
         <span class="ico">➕</span>
@@ -163,6 +210,24 @@
       <button class="fab-btn fab-chi" id="btnOpenChi">
         <span class="ico">➖</span>
         <span>CHI TIỀN</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- THANH HÀNH ĐỘNG DƯỚI ĐÁY (THỎ NÁI) -->
+  <nav class="bottom-bar" id="bottomBarThoNai" style="display:none;">
+    <div class="bottom-bar-inner">
+      <button class="fab-btn fab-ban" id="btnNaiFocusInput">
+        <span class="ico">🔢</span>
+        <span>SỐ CHUỒNG</span>
+      </button>
+      <button class="fab-btn fab-scan" id="btnNaiScanQr">
+        <span class="ico">📷</span>
+        <span>QUÉT QR CHUỒNG</span>
+      </button>
+      <button class="fab-btn fab-chi" id="btnNaiReload">
+        <span class="ico">🔄</span>
+        <span>CẬP NHẬT</span>
       </button>
     </div>
   </nav>
@@ -412,6 +477,44 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 6: CHI TIẾT CHUỒNG THỎ NÁI ==================== -->
+  <div class="modal" id="modalCageDetail">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="naiModalTitle">Chuồng 1</h2>
+          <div id="naiModalSub" style="font-size:13.5px;color:#4b5563;font-weight:600;margin-top:2px;"></div>
+        </div>
+        <button class="close-btn" data-close="modalCageDetail">Đóng</button>
+      </div>
+      <div class="modal-body" id="naiModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: CAMERA QUÉT MÃ QR CHUỒNG ==================== -->
+  <div class="modal" id="modalQrScan">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>📷 Quét QR Dán Chuồng</h2>
+        <button class="close-btn" id="btnCloseQrScan">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div class="qr-video-wrap">
+          <video id="qrVideo" playsinline autoplay muted></video>
+          <div class="qr-frame-box"></div>
+        </div>
+        <canvas id="qrCanvas" style="display:none;"></canvas>
+        <div id="qrScanHint" style="font-size:15px;color:#374151;text-align:center;font-weight:600;">
+          Đưa camera hướng vào tem QR dán trước chuồng...
+        </div>
+        <div class="quick-jump" style="margin-top:4px;">
+          <input type="number" inputmode="numeric" id="qrManualCageInput" min="1" max="50" placeholder="Hoặc gõ số chuồng (1-50)..." />
+          <button type="button" class="btn-nai green" id="btnQrManualGo">Mở</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- LOADING OVERLAY -->
   <div class="loading-overlay" id="loadingOverlay">
     <div class="spinner"></div>
@@ -427,6 +530,8 @@
   <!-- TOAST THÔNG BÁO -->
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
   <script src="./app.js"></script>
+  <script src="./tho_nai.js"></script>
 </body>
 </html>
