@@ -242,7 +242,10 @@
       let badge = '';
       if (t.taskKey === 'du_sanh') {
         badge = left < 0 ? `TRỄ ${Math.abs(left)} NGÀY` : (left === 0 ? 'ĐẾN NGÀY SANH' : `CÒN ${left} NGÀY`);
-      } else if (t.taskKey === 'phoilai_khongdau' || t.taskKey === 'phoilai') {
+      } else if (t.taskKey === 'test_dau_thai') {
+        const dayNum = 15 - left;
+        badge = left <= 0 ? 'TEST NGÀY 15' : `NGÀY ${dayNum}/15`;
+      } else if (t.taskKey === 'phoilai') {
         const dayNum = 15 - left;
         badge = left <= 0 ? 'ĐỦ 15 NGÀY' : `NGÀY ${dayNum}/15`;
       } else {
@@ -294,12 +297,18 @@
       const icon = getTaskIcon(t.taskKey);
 
       let actionsHtml = '';
-      if (t.taskKey === 'du_sanh') {
+      if (t.taskKey === 'test_dau_thai') {
+        actionsHtml = `
+          <button type="button" class="btn-nai green sm" data-act="done-task" data-taskid="${B().escapeAttr(t.id)}">✅ Đậu thai</button>
+          <button type="button" class="btn-nai purple sm" data-act="notpreg-remate" data-cage="${t.cageNum}" data-litter="${B().escapeAttr(t.litterId)}">🔁 Ko đậu — Thả hôm nay</button>
+          <button type="button" class="btn-nai red sm" data-act="notpreg-only" data-cage="${t.cageNum}" data-litter="${B().escapeAttr(t.litterId)}">❌ Không đậu</button>
+        `;
+      } else if (t.taskKey === 'du_sanh') {
         actionsHtml = `
           <button type="button" class="btn-nai green sm" data-act="open-cage" data-cage="${t.cageNum}">🐰 Ghi đã đẻ</button>
           <button type="button" class="btn-nai outline sm" data-act="open-cage" data-cage="${t.cageNum}">Xem chuồng</button>
         `;
-      } else if (t.taskKey === 'phoilai' || t.taskKey === 'phoilai_khongdau') {
+      } else if (t.taskKey === 'phoilai') {
         actionsHtml = `
           <button type="button" class="btn-nai purple sm" data-act="mate-today" data-cage="${t.cageNum}">❤️ Thả ngay hôm nay</button>
           <button type="button" class="btn-nai outline sm" data-act="open-cage" data-cage="${t.cageNum}">Xem chuồng</button>
@@ -335,6 +344,13 @@
         if (act === 'open-cage') openCageModal(Number(btn.dataset.cage));
         else if (act === 'mate-today') doMate(Number(btn.dataset.cage), B().getTodayStr(), false);
         else if (act === 'done-task') doCompleteTask(btn.dataset.taskid, false);
+        else if (act === 'notpreg-remate') {
+          if (!confirm(`Chuồng ${btn.dataset.cage} KHÔNG ĐẬU THAI và THẢ GIỐNG LẠI NGAY HÔM NAY?`)) return;
+          doNotPregnant(Number(btn.dataset.cage), btn.dataset.litter, B().getTodayStr(), true, false);
+        } else if (act === 'notpreg-only') {
+          if (!confirm(`Xác nhận Chuồng ${btn.dataset.cage} KHÔNG ĐẬU THAI (hủy lịch sanh, chưa thả lại)?`)) return;
+          doNotPregnant(Number(btn.dataset.cage), btn.dataset.litter, B().getTodayStr(), false, false);
+        }
       });
     });
   }
@@ -429,48 +445,39 @@
     // KHỐI 1: MANG THAI HOẶC THẢ GIỐNG MỚI
     if (preg) {
       const left = diffDaysYmd(preg.dueDate, today);
+      const daysSinceMate = Math.max(0, diffDaysYmd(today, preg.mateDate));
       const leftTxt = left < 0 ? `Trễ ${Math.abs(left)} ngày` : (left === 0 ? 'Hôm nay' : `Còn ${left} ngày`);
+      const testTask = pendingAll.find((t) => t.litterId === preg.id && t.taskKey === 'test_dau_thai');
+
+      const testBoxHtml = testTask
+        ? `<div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+             <div style="font-size:14.5px;font-weight:800;color:#92400e;">🔍 Test đậu thai (Ngày ${daysSinceMate}/15 — Hạn: ${B().formatFullDate(testTask.dueDate)})</div>
+             <div style="display:flex;flex-direction:column;gap:7px;">
+               <button type="button" class="btn-nai green sm block" data-inline-done="${B().escapeAttr(testTask.id)}">✅ Đã test — ĐẬU THAI</button>
+               <button type="button" class="btn-nai purple sm block" id="btnNaiNotPregRemate" data-litter="${B().escapeAttr(preg.id)}">🔁 Không đậu — Thả lại NGAY HÔM NAY (${B().formatFullDate(today)})</button>
+               <button type="button" class="btn-nai red sm block" id="btnNaiNotPreg" data-litter="${B().escapeAttr(preg.id)}">❌ Không đậu (chưa thả lại)</button>
+             </div>
+           </div>`
+        : `<div style="font-size:14px;color:#15803d;font-weight:800;">✅ Đã xác nhận ĐẬU THAI — Chờ ngày đẻ!</div>`;
+
       html += `
         <div class="nai-box" style="border-color:#c4b5fd;background:#faf5ff;">
           <h4><span>🤰 Đang mang thai</span><span>${leftTxt}</span></h4>
-          <div style="font-size:14.5px;">Ngày thả giống: <strong>${B().formatFullDate(preg.mateDate)}</strong></div>
+          <div style="font-size:14.5px;">Ngày thả giống: <strong>${B().formatFullDate(preg.mateDate)}</strong> (được ${daysSinceMate} ngày)</div>
           <div style="font-size:14.5px;">Dự kiến sanh: <strong>${B().formatFullDate(preg.dueDate)}</strong> (nhắc từ ${B().formatShortDate(addDaysYmd(preg.mateDate, 28))})</div>
-          <div style="margin-top:4px;">
-            <label class="field-label" for="naiInputBornCount">Nếu đã đẻ, nhập số thỏ con đẻ ra:</label>
+          ${testBoxHtml}
+          <div style="border-top:1px dashed #c4b5fd;padding-top:8px;margin-top:4px;">
+            <label class="field-label" for="naiInputBornCount">Khi thỏ đẻ, nhập số thỏ con đẻ ra:</label>
             <input type="number" inputmode="numeric" id="naiInputBornCount" class="input-big" min="1" max="20" value="8" />
           </div>
           <div>
             <label class="field-label" for="naiInputBirthDate">Ngày đẻ (mặc định hôm nay):</label>
             <input type="date" id="naiInputBirthDate" class="input-big" value="${today}" />
           </div>
-          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:4px;">
-            <button type="button" class="btn-nai green" id="btnNaiMarkBirth" data-litter="${B().escapeAttr(preg.id)}">🐰 Ghi Đã Đẻ</button>
-            <button type="button" class="btn-nai red" id="btnNaiNotPreg" data-litter="${B().escapeAttr(preg.id)}">❌ Không đậu thai</button>
-          </div>
+          <button type="button" class="btn-nai green block" id="btnNaiMarkBirth" data-litter="${B().escapeAttr(preg.id)}">🐰 Ghi Đã Đẻ</button>
+          ${!testTask ? `<button type="button" class="btn-nai outline sm block" id="btnNaiNotPreg" data-litter="${B().escapeAttr(preg.id)}" style="color:#b91c1c;border-color:#fecaca;">❌ Hủy (Không đậu / Sảy thai)</button>` : ''}
         </div>
       `;
-    } else if (rebreedTask) {
-      const left = diffDaysYmd(rebreedTask.dueDate, today);
-      const daysPassed = 15 - left;
-      if (daysPassed >= 13) {
-        html += `
-          <div class="nai-box" style="border-color:#f59e0b;background:#fffbeb;">
-            <h4><span>🔔 Đến cữ thả lại (Ngày ${daysPassed}/15)</span></h4>
-            <div style="font-size:14.5px;color:#92400e;">Mốc 15 ngày: <strong>${B().formatFullDate(rebreedTask.dueDate)}</strong>. Đang trong khung 13–15 ngày, ba bấm nút bên dưới để tự lưu thả ngày hôm nay!</div>
-            <button type="button" class="btn-nai purple block" id="btnNaiMateToday">❤️ Thả Ngay Hôm Nay (${B().formatFullDate(today)})</button>
-          </div>
-        `;
-      } else {
-        html += `
-          <div class="nai-box" style="border-color:#d1d5db;background:#f9fafb;">
-            <h4><span>⏳ Đang nghỉ sau không đậu (Ngày ${Math.max(0, daysPassed)}/15)</span></h4>
-            <div style="font-size:14.5px;color:#4b5563;">
-              Hẹn nhắc thả lại: <strong>${B().formatFullDate(rebreedTask.dueDate)}</strong>.<br/>
-              Nút <strong>Thả ngay hôm nay</strong> sẽ tự bật khi đến ngày thứ 13–14 (còn ${Math.max(1, 13 - daysPassed)} ngày nữa).
-            </div>
-          </div>
-        `;
-      }
     } else {
       html += `
         <div class="nai-box">
@@ -591,11 +598,19 @@
       });
     }
 
+    const btnNotPregRemate = byId('btnNaiNotPregRemate');
+    if (btnNotPregRemate) {
+      btnNotPregRemate.addEventListener('click', () => {
+        if (!confirm(`Xác nhận Chuồng ${c.num} KHÔNG ĐẬU THAI và tự lưu THẢ GIỐNG LẠI NGAY HÔM NAY (${B().formatFullDate(today)})?`)) return;
+        doNotPregnant(c.num, btnNotPregRemate.dataset.litter, today, true, true);
+      });
+    }
+
     const btnNotPreg = byId('btnNaiNotPreg');
     if (btnNotPreg) {
       btnNotPreg.addEventListener('click', () => {
-        if (!confirm(`Xác nhận Chuồng ${c.num} KHÔNG ĐẬU THAI?\nHệ thống sẽ hủy lịch dự sanh và hẹn 15 ngày sau nhắc thả lại.`)) return;
-        doNotPregnant(c.num, btnNotPreg.dataset.litter, today);
+        if (!confirm(`Xác nhận Chuồng ${c.num} KHÔNG ĐẬU THAI?\nHệ thống sẽ hủy lịch dự sanh và đưa chuồng về chờ phối.`)) return;
+        doNotPregnant(c.num, btnNotPreg.dataset.litter, today, false, true);
       });
     }
 
@@ -682,13 +697,15 @@
     );
   }
 
-  function doNotPregnant(cageNum, litterId, failDate) {
+  function doNotPregnant(cageNum, litterId, failDate, remateToday, reopen) {
     runNaiAction(
       'naiNotPregnant',
-      { cageNum, litterId, failDate },
-      'Đang hủy lịch sanh & hẹn nhắc thả lại 15 ngày...',
-      `❌ Chuồng ${cageNum}: Đã hủy lịch sanh & hẹn 15 ngày sau nhắc thả lại (bật nút thả từ ngày 13–14)!`,
-      cageNum
+      { cageNum, litterId, failDate, remateToday: Boolean(remateToday) },
+      remateToday ? 'Đang hủy lứa cũ & lưu thả giống mới hôm nay...' : 'Đang hủy lịch sanh của lứa không đậu...',
+      remateToday
+        ? `🔁 Chuồng ${cageNum}: Đã ghi không đậu & tự lưu THẢ GIỐNG LẠI HÔM NAY (${B().formatFullDate(failDate)})!`
+        : `❌ Chuồng ${cageNum}: Đã hủy lịch sanh và đưa chuồng về chờ phối.`,
+      reopen ? cageNum : null
     );
   }
 
@@ -830,6 +847,7 @@
 
   function getTaskIcon(key) {
     if (key === 'du_sanh') return '🐰';
+    if (key === 'test_dau_thai') return '🔍';
     if (key === 'phoilai' || key === 'phoilai_khongdau') return '❤️';
     if (key === 'tachme') return '📦';
     if (key === 'uongnam') return '💊';
@@ -863,13 +881,15 @@
       cages,
       activeLitters: [
         { id: 'DL-1', cageCode: 'C01', cageNum: 1, doeCode: 'N01', mateDate: addDaysYmd(today, -28), dueDate: addDaysYmd(today, 2), status: 'MANG_THAI', failDate: '', birthDate: '', bornCount: 0, weanDate: '', weanedCount: null, note: '' },
-        { id: 'DL-2', cageCode: 'C02', cageNum: 2, doeCode: 'N02', mateDate: addDaysYmd(today, -33), dueDate: addDaysYmd(today, -3), status: 'DANG_NUOI', failDate: '', birthDate: addDaysYmd(today, -3), bornCount: 8, weanDate: '', weanedCount: null, note: '' }
+        { id: 'DL-2', cageCode: 'C02', cageNum: 2, doeCode: 'N02', mateDate: addDaysYmd(today, -33), dueDate: addDaysYmd(today, -3), status: 'DANG_NUOI', failDate: '', birthDate: addDaysYmd(today, -3), bornCount: 8, weanDate: '', weanedCount: null, note: '' },
+        { id: 'DL-3', cageCode: 'C06', cageNum: 6, doeCode: 'N06', mateDate: addDaysYmd(today, -15), dueDate: addDaysYmd(today, 15), status: 'MANG_THAI', failDate: '', birthDate: '', bornCount: 0, weanDate: '', weanedCount: null, note: '' }
       ],
       tasks: [
         { id: 'DT-1', litterId: 'DL-1', cageCode: 'C01', cageNum: 1, doeCode: 'N01', taskKey: 'du_sanh', taskName: 'Dự kiến sanh', dueDate: addDaysYmd(today, 2), warnBefore: 2, status: 'CHO', doneDate: '' },
         { id: 'DT-2', litterId: 'DL-2', cageCode: 'C02', cageNum: 2, doeCode: 'N02', taskKey: 'ecoli', taskName: 'Chích E.coli', dueDate: today, warnBefore: 1, status: 'CHO', doneDate: '' },
         { id: 'DT-3', litterId: 'DL-2', cageCode: 'C02', cageNum: 2, doeCode: 'N02', taskKey: 'cautrung1', taskName: 'Chích Cầu trùng (Lần 1)', dueDate: addDaysYmd(today, 4), warnBefore: 1, status: 'CHO', doneDate: '' },
-        { id: 'DT-4', litterId: '', cageCode: 'C06', cageNum: 6, doeCode: 'N06', taskKey: 'phoilai_khongdau', taskName: 'Nhắc thả lại (sau không đậu 15 ngày)', dueDate: addDaysYmd(today, 2), warnBefore: 2, status: 'CHO', doneDate: '' }
+        { id: 'DT-4', litterId: 'DL-3', cageCode: 'C06', cageNum: 6, doeCode: 'N06', taskKey: 'test_dau_thai', taskName: 'Test đậu thai (ngày 15)', dueDate: today, warnBefore: 2, status: 'CHO', doneDate: '' },
+        { id: 'DT-5', litterId: 'DL-3', cageCode: 'C06', cageNum: 6, doeCode: 'N06', taskKey: 'du_sanh', taskName: 'Dự kiến sanh', dueDate: addDaysYmd(today, 15), warnBefore: 2, status: 'CHO', doneDate: '' }
       ],
       recentHistory: [],
       calendarConnected: false,
@@ -901,6 +921,7 @@
       const lid = gid('DL');
       const dueDate = addDaysYmd(p.mateDate, 30);
       st.activeLitters.push({ id: lid, cageCode: c.code, cageNum: c.num, doeCode: c.doeCode, mateDate: p.mateDate, dueDate, status: 'MANG_THAI', failDate: '', birthDate: '', bornCount: 0, weanDate: '', weanedCount: null, note: '' });
+      st.tasks.push({ id: gid('DT'), litterId: lid, cageCode: c.code, cageNum: c.num, doeCode: c.doeCode, taskKey: 'test_dau_thai', taskName: 'Test đậu thai (ngày 15)', dueDate: addDaysYmd(p.mateDate, 15), warnBefore: 2, status: 'CHO', doneDate: '' });
       st.tasks.push({ id: gid('DT'), litterId: lid, cageCode: c.code, cageNum: c.num, doeCode: c.doeCode, taskKey: 'du_sanh', taskName: 'Dự kiến sanh', dueDate, warnBefore: 2, status: 'CHO', doneDate: '' });
     } else if (action === 'naiBirth') {
       const c = st.cages.find((x) => x.num === Number(p.cageNum));
@@ -911,7 +932,7 @@
       l.bornCount = Number(p.bornCount);
       c.totalLitters += 1;
       st.tasks.forEach((t) => {
-        if (t.litterId === l.id && t.taskKey === 'du_sanh') { t.status = 'DA_XONG'; t.doneDate = p.birthDate; }
+        if (t.litterId === l.id && (t.taskKey === 'du_sanh' || t.taskKey === 'test_dau_thai')) { t.status = 'DA_XONG'; t.doneDate = p.birthDate; }
       });
       BIRTH_TASK_DEFS.forEach((d) => {
         st.tasks.push({ id: gid('DT'), litterId: l.id, cageCode: c.code, cageNum: c.num, doeCode: c.doeCode, taskKey: d.key, taskName: d.name, dueDate: addDaysYmd(p.birthDate, d.offset), warnBefore: d.warnBefore, status: 'CHO', doneDate: '' });
@@ -926,9 +947,15 @@
         st.recentHistory.unshift(l);
       }
       st.tasks.forEach((t) => {
-        if ((t.litterId === p.litterId || (t.cageNum === c.num && t.taskKey === 'du_sanh')) && t.status === 'CHO') t.status = 'DA_HUY';
+        if ((t.litterId === p.litterId || (t.cageNum === c.num && (t.taskKey === 'du_sanh' || t.taskKey === 'test_dau_thai'))) && t.status === 'CHO') t.status = 'DA_HUY';
       });
-      st.tasks.push({ id: gid('DT'), litterId: p.litterId || '', cageCode: c.code, cageNum: c.num, doeCode: c.doeCode, taskKey: 'phoilai_khongdau', taskName: 'Nhắc thả lại (sau không đậu 15 ngày)', dueDate: addDaysYmd(p.failDate, 15), warnBefore: 2, status: 'CHO', doneDate: '' });
+      if (p.remateToday) {
+        const lid = gid('DL');
+        const dueDate = addDaysYmd(p.failDate, 30);
+        st.activeLitters.push({ id: lid, cageCode: c.code, cageNum: c.num, doeCode: c.doeCode, mateDate: p.failDate, dueDate, status: 'MANG_THAI', failDate: '', birthDate: '', bornCount: 0, weanDate: '', weanedCount: null, note: '' });
+        st.tasks.push({ id: gid('DT'), litterId: lid, cageCode: c.code, cageNum: c.num, doeCode: c.doeCode, taskKey: 'test_dau_thai', taskName: 'Test đậu thai (ngày 15)', dueDate: addDaysYmd(p.failDate, 15), warnBefore: 2, status: 'CHO', doneDate: '' });
+        st.tasks.push({ id: gid('DT'), litterId: lid, cageCode: c.code, cageNum: c.num, doeCode: c.doeCode, taskKey: 'du_sanh', taskName: 'Dự kiến sanh', dueDate, warnBefore: 2, status: 'CHO', doneDate: '' });
+      }
     } else if (action === 'naiCompleteTask') {
       const t = st.tasks.find((x) => x.id === p.taskId);
       if (t) {
