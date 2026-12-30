@@ -1,4 +1,4 @@
-const CACHE_NAME = 'trai-tho-pwa-v4';
+const CACHE_NAME = 'trai-tho-pwa-v5';
 const ASSETS = [
   './',
   './index.html',
