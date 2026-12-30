@@ -1372,4 +1372,21 @@
   function escapeAttr(str) {
     return escapeHtml(str).replace(/"/g, '&quot;');
   }
+
+  // Cầu nối dùng chung cho module Quản lý Thỏ Nái (tho_nai.js)
+  window.TraiThoBridge = {
+    getConfig: () => state.config,
+    callApi,
+    showLoading,
+    hideLoading,
+    showToast,
+    openModal,
+    closeModal,
+    getTodayStr,
+    toDateStr,
+    formatFullDate,
+    formatShortDate,
+    escapeHtml,
+    escapeAttr
+  };
 })();
